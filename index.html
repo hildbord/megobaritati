@@ -118,7 +118,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="phone"></span><input id="phone" type="tel" autocomplete="tel" maxlength="30"></label>
 </div>
 <label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="address"></span><input id="address" autocomplete="street-address" maxlength="200"></label>
-<label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="email"></span><input id="email" type="email" autocomplete="email" maxlength="120"><span data-t="emailHint"></span></label>
+<label class="f" id="emailField"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="email"></span><input id="email" type="email" autocomplete="email" maxlength="120"><span data-t="emailHint"></span></label>
 <label class="hp" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
 <div class="block"><span style="font-size:14px;font-weight:600" data-t="payTitle"></span>
 <div class="pay"><button type="button" class="pill" data-pay="cash" data-t="payCash"></button><button type="button" class="pill" data-pay="transfer" data-t="payTransfer"></button></div></div>
@@ -245,6 +245,7 @@ function render(){
  $('howList').replaceChildren(...t.how.map((h,i)=>el('div',{},[el('span',{class:'num',text:String(i+1)}),el('h3',{text:h[0]}),el('p',{class:'note',text:h[1]})])));
  $('zones').replaceChildren(...['near','mid','far'].map(z=>el('div',{},[el('span',{class:'note',text:t.zones[z]}),el('b',{text:cur(c.fees[z])}),el('span',{text:AREAS.filter(a=>a[1]===z).map(a=>S.lang==='ka'?a[2]:a[3]).join(', ')})])));
  $('freeLine').textContent=S.lang==='ka'?cur(c.freeFrom)+'-დან შეკვეთაზე მიწოდება უფასოა':'Free delivery on orders from '+cur(c.freeFrom);
+ $('emailField').hidden=c.customerEmails===false;
  if(c.shopPhone){$('phoneLink').hidden=false;$('phoneLink').textContent=c.shopPhone;$('phoneLink').href='tel:'+c.shopPhone.replace(/[^\d+]/g,'')}
  if(c.shopEmail){$('mailLink').textContent=c.shopEmail;$('mailLink').href='mailto:'+c.shopEmail}
 }

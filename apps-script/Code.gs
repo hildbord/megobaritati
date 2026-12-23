@@ -57,7 +57,8 @@ function readSettings_() {
     freeFrom: Number(s.free_from) || 0,
     fees: { near: Number(s.fee_near) || 0, mid: Number(s.fee_mid) || 0, far: Number(s.fee_far) || 0 },
     shopEmail: String(s.shop_email || '').trim(),
-    shopPhone: String(s.shop_phone || '').trim()
+    shopPhone: String(s.shop_phone || '').trim(),
+    customerEmails: s.customer_emails === true || String(s.customer_emails).toUpperCase() === 'TRUE'
   };
 }
 
@@ -113,7 +114,7 @@ function doGet() {
   var s = readSettings_();
   var products = readProducts_().map(function (p) { return { id: p.id, ka: p.ka, en: p.en, size: p.size, price: p.price, stock: p.stock }; });
   return json_({ ok: true, ordersOn: s.ordersOn, pauseMessage: s.pauseMessage, freeFrom: s.freeFrom, fees: s.fees,
-    shopEmail: s.shopEmail, shopPhone: s.shopPhone, products: products, days: availableDays_(s) });
+    shopEmail: s.shopEmail, shopPhone: s.shopPhone, customerEmails: s.customerEmails, products: products, days: availableDays_(s) });
 }
 
 function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
@@ -172,7 +173,7 @@ function doPost(e) {
       MailApp.sendEmail({ to: s.shopEmail, subject: 'ახალი შეკვეთა №' + no + ': ' + body.date + ', ' + area[1],
         body: summary + '\n\nცხრილი: ' + ss_().getUrl(), name: 'მეგობარი თათი' });
     }
-    if (email) {
+    if (email && s.customerEmails) {
       var subject = lang === 'en' ? 'Friendly Paw: order received' : 'მეგობარი თათი: შეკვეთა მიღებულია';
       var text = lang === 'en'
         ? 'Thank you, ' + name + '! We received your order and will deliver it on ' + body.date + '.\n\n' + items.join(', ') + '\nTotal: ' + total + ' GEL (delivery ' + fee + ' GEL). Payment: cash or bank transfer to TBC Bank.\n\nWith love, Friendly Paw'
@@ -192,6 +193,7 @@ function doPost(e) {
 // ყოველდღიური შეხსენება: მიტანიდან 30 დღის შემდეგ, თუ მყიდველმა ელფოსტა დატოვა.
 function sendReminders() {
   var s = readSettings_();
+  if (!s.customerEmails) return;
   var sh = ss_().getSheetByName(SHEET_ORDERS);
   var last = sh.getLastRow();
   if (last < 2) return;
