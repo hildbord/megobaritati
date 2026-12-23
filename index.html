@@ -119,7 +119,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </div>
 <label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="address"></span><input id="address" autocomplete="street-address" maxlength="200"></label>
 <label class="f" id="emailField"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="email"></span><input id="email" type="email" autocomplete="email" maxlength="120"><span data-t="emailHint"></span></label>
-<label class="hp" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
+<div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <div class="block"><span style="font-size:14px;font-weight:600" data-t="payTitle"></span>
 <div class="pay"><button type="button" class="pill" data-pay="cash" data-t="payCash"></button><button type="button" class="pill" data-pay="transfer" data-t="payTransfer"></button></div></div>
 </div>
@@ -213,7 +213,7 @@ function render(){
  document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
  document.querySelectorAll('[data-pay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pay===S.pay));
- if(!c)return;
+ if(!c){$('products').replaceChildren(el('span',{class:'note',text:S.lang==='ka'?'იტვირთება...':'Loading...'}));return}
  const paused=!c.ordersOn;$('pause').hidden=!paused;$('pauseText').textContent=S.lang==='ka'&&c.pauseMessage?c.pauseMessage:t.pauseDefault;
  // products
  const P=c.products;$('products').replaceChildren(...P.map(p=>{const q=S.cart[p.id]||0;return el('div',{class:'card'},[el('span',{class:'nm',text:S.lang==='ka'?p.ka:p.en}),el('span',{class:'sz',text:S.lang==='ka'?'ტომარა, '+p.size:'Bag, '+p.size.replace('კგ','kg').replace('[წონა]','[weight]')}),el('span',{class:'pr',text:cur(p.price)}),
