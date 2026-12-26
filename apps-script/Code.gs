@@ -13,14 +13,15 @@ var STATUS_NEW = 'ახალი';
 var STATUS_DELIVERED = 'მიტანილი';
 var STATUS_CANCELLED = 'გაუქმებული';
 
-// უბნები და ზონები. საიტზეც იგივე სია უნდა იყოს.
+// სოფლები: [ფასის ჯგუფი, სახელი, მიმართულება]. საიტზეც იგივე სია უნდა იყოს.
+// ფასის ჯგუფი: near = fee_near, mid = fee_mid, far = fee_far (პარამეტრების ჩანართში).
 var AREAS = {
-  saburtalo: ['near', 'საბურთალო'], vake: ['near', 'ვაკე'], didube: ['near', 'დიდუბე'], dighomi: ['near', 'დიღომი'],
-  mtatsminda: ['mid', 'მთაწმინდა'], chugureti: ['mid', 'ჩუღურეთი'], nadzaladevi: ['mid', 'ნაძალადევი'], gldani: ['mid', 'გლდანი'],
-  isani: ['mid', 'ისანი'], samgori: ['mid', 'სამგორი'], krtsanisi: ['mid', 'კრწანისი'],
-  tskneti: ['far', 'წყნეთი'], okrokana: ['far', 'ოქროყანა'], tsavkisi: ['far', 'წავკისი'], kojori: ['far', 'კოჯორი']
+  tskneti: ['near', 'წყნეთი', 'სამხრეთი'], tsavkisi: ['near', 'წავკისი', 'სამხრეთი'], shindisi: ['near', 'შინდისი', 'სამხრეთი'],
+  okrokana: ['near', 'ოქროყანა', 'სამხრეთი'], tabakhmela: ['near', 'ტაბახმელა', 'სამხრეთი'],
+  kojori: ['mid', 'კოჯორი', 'სამხრეთი'], kiketi: ['mid', 'კიკეთი', 'სამხრეთი'],
+  lilo: ['mid', 'ლილო', 'აღმოსავლეთი'], teleti: ['mid', 'თელეთი', 'აღმოსავლეთი'], vaziani: ['mid', 'ვაზიანი', 'აღმოსავლეთი'],
+  norio: ['far', 'ნორიო', 'აღმოსავლეთი'], martkopi: ['far', 'მარტყოფი', 'აღმოსავლეთი'], gamarjveba: ['far', 'გამარჯვება', 'აღმოსავლეთი']
 };
-var ZONE_NAMES = { near: 'ახლოს', mid: 'ცოტა შორს', far: 'შემოგარენი' };
 var WEEKDAYS = { 'კვირა': 0, 'ორშაბათი': 1, 'სამშაბათი': 2, 'ოთხშაბათი': 3, 'ხუთშაბათი': 4, 'პარასკევი': 5, 'შაბათი': 6 };
 
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
@@ -51,7 +52,8 @@ function readSettings_() {
   return {
     ordersOn: on === true || String(on).toUpperCase() === 'TRUE',
     pauseMessage: String(s.pause_message || ''),
-    dailyLimit: Number(s.daily_limit) || 8,
+    dailyLimit: Number(s.daily_limit) || 5,
+    cutoffHour: s.cutoff_hour === '' || s.cutoff_hour == null || isNaN(Number(s.cutoff_hour)) ? 18 : Number(s.cutoff_hour),
     daysOff: daysOff,
     closedDates: closed,
     freeFrom: Number(s.free_from) || 0,
@@ -89,16 +91,19 @@ function countsByDate_() {
   return counts;
 }
 
+// დღეს შეკვეთა არ მიიღება. ხვალისთვის შეკვეთა cutoff_hour საათამდე (თბილისის დროით) მიიღება.
 function availableDays_(settings) {
   var counts = countsByDate_();
-  var today = new Date();
+  var now = new Date();
+  var hour = Number(Utilities.formatDate(now, TZ, 'H'));
   var days = [];
-  for (var i = 0; i < DAYS_AHEAD; i++) {
-    var d = new Date(today.getTime() + i * 86400000);
+  for (var i = 1; i <= DAYS_AHEAD; i++) {
+    var d = new Date(now.getTime() + i * 86400000);
     var k = dateKey_(d);
     var wd = Number(Utilities.formatDate(d, TZ, 'u')) % 7; // 1=ორშაბათი ... 7=კვირა
     var state = 'open';
     if (settings.daysOff.indexOf(wd) >= 0 || settings.closedDates.indexOf(k) >= 0) state = 'closed';
+    else if (i === 1 && hour >= settings.cutoffHour) state = 'closed';
     else if ((counts[k] || 0) >= settings.dailyLimit) state = 'full';
     days.push({ date: k, state: state });
   }
@@ -113,7 +118,7 @@ function json_(obj) {
 function doGet() {
   var s = readSettings_();
   var products = readProducts_().map(function (p) { return { id: p.id, ka: p.ka, en: p.en, size: p.size, price: p.price, stock: p.stock }; });
-  return json_({ ok: true, ordersOn: s.ordersOn, pauseMessage: s.pauseMessage, freeFrom: s.freeFrom, fees: s.fees,
+  return json_({ ok: true, ordersOn: s.ordersOn, pauseMessage: s.pauseMessage, freeFrom: s.freeFrom, fees: s.fees, cutoffHour: s.cutoffHour,
     shopEmail: s.shopEmail, shopPhone: s.shopPhone, customerEmails: s.customerEmails, products: products, days: availableDays_(s) });
 }
 
@@ -160,13 +165,13 @@ function doPost(e) {
     var sh = ss_().getSheetByName(SHEET_ORDERS);
     var row = sh.getLastRow() + 1;
     var no = row - 1;
-    sh.getRange(row, 1, 1, 20).setValues([[no, new Date(), "'" + body.date, name, "'" + phone, email, area[1], ZONE_NAMES[area[0]],
+    sh.getRange(row, 1, 1, 20).setValues([[no, new Date(), "'" + body.date, name, "'" + phone, email, area[1], area[2],
       address, items.join(', '), bags, sum, fee, total, costKnown ? cost : '',
       '=IF(R' + row + '="' + STATUS_CANCELLED + '",0,IF(O' + row + '="","",L' + row + '-O' + row + '))',
       payment, STATUS_NEW, lang, '']]);
 
     var summary = 'შეკვეთა №' + no + '\n' + 'მიწოდების დღე: ' + body.date + '\n' + 'სახელი: ' + name + '\n' + 'ტელეფონი: ' + phone + '\n' +
-      (email ? 'ელფოსტა: ' + email + '\n' : '') + 'უბანი: ' + area[1] + '\n' + 'მისამართი: ' + address + '\n' +
+      (email ? 'ელფოსტა: ' + email + '\n' : '') + 'სოფელი: ' + area[1] + ' (' + area[2] + ')' + '\n' + 'მისამართი: ' + address + '\n' +
       'პროდუქტები: ' + items.join(', ') + '\n' + 'პროდუქტი: ' + sum + ' ₾, მიწოდება: ' + fee + ' ₾, სულ: ' + total + ' ₾\n' + 'გადახდა: ' + payment;
 
     if (s.shopEmail) {
