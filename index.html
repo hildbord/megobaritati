@@ -183,7 +183,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 // ---- აქ ჩაწერე ცხრილის სკრიპტის მისამართი (Web app URL). ცარიელი = სატესტო რეჟიმი, შეკვეთა არსად იგზავნება.
 const API_URL = 'https://script.google.com/macros/s/AKfycbxOn5L-oPOX-72JpjmI9y51K-BFYUp1KRlyNmCsW68he-WVECoy3hOnG0c-udN9yk3I_Q/exec';
 const TIKTOK_URL = '';   // მაგ.: https://www.tiktok.com/@megobaritati
-const FACEBOOK_URL = ''; // მაგ.: https://www.facebook.com/megobaritati
+const FACEBOOK_URL = 'https://www.facebook.com/share/16dbDgUg8kn/';
 
 const T = {
  ka:{navShop:'შეკვეთა',navHow:'როგორ მუშაობს',navDelivery:'მიწოდება',navContact:'კონტაქტი',badge:'მიწოდება თბილისის შემოგარენში',h1:'ძაღლისა და კატის საკვები, პირდაპირ შენს კარამდე',lead:'აირჩიე საკვები, შეუკვეთე ონლაინ და ჩვენ მოგიტანთ კარამდე.',signPre:'სიყვარულით',signName:'მეგობარი თათი',ctaOrder:'შეკვეთა',
@@ -316,7 +316,7 @@ document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()
 $('submit').addEventListener('click',submit);
 $('cBtn').addEventListener('click',cancelOrder);
 $('again').addEventListener('click',()=>{S.done=null;render()});
-if(TIKTOK_URL)$('tiktok').href=TIKTOK_URL;if(FACEBOOK_URL)$('facebook').href=FACEBOOK_URL;
+[['tiktok',TIKTOK_URL],['facebook',FACEBOOK_URL]].forEach(([id,u])=>{if(u){const a=$(id);a.href=u;a.target='_blank';a.rel='noopener'}});
 render();load();
 </script>
 </body>
