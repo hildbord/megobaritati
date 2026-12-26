@@ -176,7 +176,7 @@ const T = {
  summary:'შენი შეკვეთა',empty:'კალათა ცარიელია',subtotal:'პროდუქტი',delivery:'მიწოდება',total:'სულ',free:'უფასო',chooseArea:'აირჩიე უბანი',submit:'შეკვეთის გაგზავნა',sending:'იგზავნება...',missing:'აირჩიე საკვები, უბანი, დღე და შეავსე სახელი, ტელეფონი და მისამართი.',
  doneTitle:'შეკვეთა მიღებულია',newOrder:'ახალი შეკვეთა',deliveryTitle:'მიწოდების ზონები',deliveryNote:'ვიწყებთ საბურთალოდან. მიწოდების ფასი კალათაში თავისით ემატება.',payLine:'გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე',
  contactTitle:'კითხვები?',contactText:'შეკვეთას ვიღებთ მხოლოდ საიტიდან. კითხვებისთვის დაგვირეკე ან მოგვწერე.',follow:'გამოგვყევი',footer:'ინდივიდუალური მეწარმე, თბილისი.',today:'დღეს',tomorrow:'ხვალ',full:'დაკავებულია',closed:'დასვენება',
- outOfStock:'არ არის მარაგში',pauseDefault:'ამჟამად შეკვეთებს არ ვიღებთ. მალე დავბრუნდებით.',demo:'სატესტო რეჟიმი: შეკვეთა არსად გაიგზავნა.',errGeneric:'შეკვეთა ვერ გაიგზავნა. სცადე ხელახლა ან დაგვირეკე.',errDate:'ეს დღე უკვე დაიკავეს. აირჩიე სხვა დღე.',errStock:'ერთ-ერთი პროდუქტი მარაგში აღარ არის.',errPaused:'ამჟამად შეკვეთებს არ ვიღებთ.',
+ outOfStock:'არ არის მარაგში',priceSoon:'ფასი მალე დაემატება',pauseDefault:'ამჟამად შეკვეთებს არ ვიღებთ. მალე დავბრუნდებით.',demo:'სატესტო რეჟიმი: შეკვეთა არსად გაიგზავნა.',errGeneric:'შეკვეთა ვერ გაიგზავნა. სცადე ხელახლა ან დაგვირეკე.',errDate:'ეს დღე უკვე დაიკავეს. აირჩიე სხვა დღე.',errStock:'ერთ-ერთი პროდუქტი მარაგში აღარ არის.',errPaused:'ამჟამად შეკვეთებს არ ვიღებთ.',
  soon:['კატის ქვიშა','ნუგბარი და ძვლები','მოვლის საშუალებები','ჯამები და აქსესუარები'],zones:{near:'ახლოს',mid:'ცოტა შორს',far:'შემოგარენი'},wd:['კვ','ორ','სამ','ოთხ','ხუთ','პარ','შაბ'],mo:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],
  how:[['აირჩიე ტომარა','ძაღლის ან კატის მშრალი საკვები, მთლიანი ტომრით.'],['უბანი და დღე','აირჩიე უბანი და მიწოდების დღე. მიწოდების ფასი თავისით დაემატება.'],['მიიღე კარამდე','მოგიტანთ არჩეულ დღეს და გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.']]},
  en:{navShop:'Order',navHow:'How it works',navDelivery:'Delivery',navContact:'Contact',badge:'Delivery across Tbilisi from Saburtalo',h1:'Dog and cat food, delivered to your door',lead:'Choose your food, order online and we will bring it to your door.',signPre:'With love',signName:'Friendly Paw',ctaOrder:'Order now',
@@ -185,7 +185,7 @@ const T = {
  summary:'Your order',empty:'Your cart is empty',subtotal:'Products',delivery:'Delivery',total:'Total',free:'Free',chooseArea:'Choose an area',submit:'Place order',sending:'Sending...',missing:'Choose food, area and day, and fill in your name, phone and address.',
  doneTitle:'Order received',newOrder:'New order',deliveryTitle:'Delivery zones',deliveryNote:'We start from Saburtalo. The delivery fee is added to your cart automatically.',payLine:'Payment: cash or bank transfer to TBC Bank',
  contactTitle:'Questions?',contactText:'Orders are taken on this site only. Call or email us with any questions.',follow:'Follow us',footer:'Sole proprietor, Tbilisi.',today:'Today',tomorrow:'Tomorrow',full:'Booked',closed:'Closed',
- outOfStock:'Out of stock',pauseDefault:'We are not taking orders right now. We will be back soon.',demo:'Test mode: the order was not sent anywhere.',errGeneric:'The order could not be sent. Please try again or call us.',errDate:'This day was just booked. Please choose another day.',errStock:'One of the products is out of stock.',errPaused:'We are not taking orders right now.',
+ outOfStock:'Out of stock',priceSoon:'Price coming soon',pauseDefault:'We are not taking orders right now. We will be back soon.',demo:'Test mode: the order was not sent anywhere.',errGeneric:'The order could not be sent. Please try again or call us.',errDate:'This day was just booked. Please choose another day.',errStock:'One of the products is out of stock.',errPaused:'We are not taking orders right now.',
  soon:['Cat litter','Treats and bones','Grooming','Bowls and accessories'],zones:{near:'Nearby',mid:'Further',far:'Suburbs'},wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  how:[['Pick a bag','Dry dog or cat food, whole bags only.'],['Area and day','Choose your area and a delivery day. The delivery fee is added automatically.'],['Get it at your door','We bring it on your chosen day and you pay by cash or bank transfer to TBC Bank.']]}
 };
@@ -217,9 +217,9 @@ function render(){
  if(!c){$('products').replaceChildren(el('span',{class:'note',text:S.lang==='ka'?'იტვირთება...':'Loading...'}));return}
  const paused=!c.ordersOn;$('pause').hidden=!paused;$('pauseText').textContent=S.lang==='ka'&&c.pauseMessage?c.pauseMessage:t.pauseDefault;
  // products
- const P=c.products;$('products').replaceChildren(...P.map(p=>{const q=S.cart[p.id]||0;return el('div',{class:'card'},[el('span',{class:'nm',text:S.lang==='ka'?p.ka:p.en}),el('span',{class:'sz',text:S.lang==='ka'?'ტომარა, '+p.size:'Bag, '+p.size.replace('კგ','kg').replace('[წონა]','[weight]')}),el('span',{class:'pr',text:cur(p.price)}),
-  ...(p.stock?[]:[el('span',{class:'out',text:t.outOfStock})]),
-  el('div',{class:'qty'},[el('button',{type:'button','aria-label':'−',on:()=>{S.cart[p.id]=Math.max(0,q-1);S.done=null;render()},text:'−'}),el('span',{text:String(q)}),el('button',{type:'button',class:'plus','aria-label':'+',disabled:p.stock?false:'',on:()=>{if(p.stock){S.cart[p.id]=Math.min(20,q+1);S.done=null;render()}},text:'+'})])])}));
+ const P=c.products.map(p=>({...p,ok:!!p.stock&&Number(p.price)>0}));$('products').replaceChildren(...P.map(p=>{const q=S.cart[p.id]||0;return el('div',{class:'card'},[el('span',{class:'nm',text:S.lang==='ka'?p.ka:p.en}),el('span',{class:'sz',text:S.lang==='ka'?'ტომარა, '+p.size:'Bag, '+p.size.replace('კგ','kg').replace('[წონა]','[weight]')}),(Number(p.price)>0?el('span',{class:'pr',text:cur(p.price)}):el('span',{class:'sz',text:t.priceSoon})),
+  ...(p.stock||!(Number(p.price)>0)?[]:[el('span',{class:'out',text:t.outOfStock})]),
+  el('div',{class:'qty'},[el('button',{type:'button','aria-label':'−',on:()=>{S.cart[p.id]=Math.max(0,q-1);S.done=null;render()},text:'−'}),el('span',{text:String(q)}),el('button',{type:'button',class:'plus','aria-label':'+',disabled:p.ok?false:'',on:()=>{if(p.ok){S.cart[p.id]=Math.min(20,q+1);S.done=null;render()}},text:'+'})])])}));
  $('soon').replaceChildren(...t.soon.map(s=>el('span',{class:'chip',text:s})));
  // areas
  $('areas').replaceChildren(...['near','mid','far'].map(z=>el('div',{class:'block'},[el('span',{class:'zone-t',text:t.zones[z]+' · '+cur(c.fees[z])}),el('div',{class:'chips'},AREAS.filter(a=>a[1]===z).map(a=>el('button',{type:'button',class:'pill','aria-pressed':S.area===a[0],on:()=>{S.area=a[0];render()},text:S.lang==='ka'?a[2]:a[3]})))])));
@@ -229,7 +229,7 @@ function render(){
   const note=d.state==='closed'?t.closed:d.state==='full'?t.full:d.date===today?t.today:d.date===addDays(today,1)?t.tomorrow:'';
   return el('button',{type:'button',class:'day',disabled:dis?'':false,'aria-pressed':S.date===d.date,on:()=>{S.date=d.date;render()}},[el('small',{text:t.wd[p.wd]}),el('b',{text:p.d+' '+t.mo[p.m]}),el('small',{text:note})])}));
  // summary
- let sub=0;const lines=P.filter(p=>(S.cart[p.id]||0)>0&&p.stock).map(p=>{const q=S.cart[p.id];sub+=p.price*q;return el('div',{class:'row'},[el('span',{text:(S.lang==='ka'?p.ka:p.en)+' × '+q}),el('b',{text:cur(p.price*q)})])});
+ let sub=0;const lines=P.filter(p=>(S.cart[p.id]||0)>0&&p.ok).map(p=>{const q=S.cart[p.id];sub+=p.price*q;return el('div',{class:'row'},[el('span',{text:(S.lang==='ka'?p.ka:p.en)+' × '+q}),el('b',{text:cur(p.price*q)})])});
  $('lines').replaceChildren(...(lines.length?lines:[el('span',{class:'note',text:t.empty})]));
  const area=AREAS.find(a=>a[0]===S.area),free=sub>=c.freeFrom,fee=area&&!free?c.fees[area[1]]:0;
  $('subtotal').textContent=cur(sub);$('delLabel').textContent=t.delivery+(area?' ('+(S.lang==='ka'?area[2]:area[3])+')':'');
