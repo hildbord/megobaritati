@@ -122,14 +122,54 @@ function doGet() {
     shopEmail: s.shopEmail, shopPhone: s.shopPhone, customerEmails: s.customerEmails, products: products, days: availableDays_(s) });
 }
 
-function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
+function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max); }
+
+// ცხრილში ჩაწერისას: ტექსტი, რომელიც =, +, -, @ ნიშნით იწყება, ფორმულად არ უნდა იქცეს.
+function safe_(v) { var t = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(t) ? "'" + t : t; }
+
+// ტელეფონი: მხოლოდ ციფრები, 9-დან 15-მდე (შეიძლება + იყოს დასაწყისში).
+function validPhone_(v) { var t = String(v || '').replace(/[\s\-().]/g, ''); return /^\+?\d{9,15}$/.test(t); }
+
+// მარტივი მრიცხველი (CacheService): დაბლოკვა, თუ ერთ საათში ძალიან ბევრი მცდელობაა.
+function hit_(key, max, seconds) {
+  var c = CacheService.getScriptCache();
+  var n = Number(c.get(key) || 0) + 1;
+  c.put(key, String(n), seconds);
+  return n > max;
+}
+function tooMany_(key, max) { return Number(CacheService.getScriptCache().get(key) || 0) >= max; }
+
+var MAX_BODY = 4000;        // შეკვეთის მონაცემების მაქსიმალური ზომა (ბაიტი)
+var MAX_BAGS = 20;          // ერთ შეკვეთაში მაქსიმუმ ამდენი ტომარა
+var MAX_ACTIVE_PER_PHONE = 2; // ერთ ტელეფონზე ერთდროულად მაქსიმუმ ამდენი აქტიური შეკვეთა
+var MAX_ORDERS_PER_HOUR = 20; // ყველა მყიდველზე ერთად, საათში
+var MAX_CANCEL_FAILS = 5;     // ერთ შეკვეთის ნომერზე არასწორი ცდები საათში
+var MAX_CANCEL_FAILS_ALL = 40; // ყველა ნომერზე ერთად, საათში
+
+// ამ ტელეფონის აქტიური (არც გაუქმებული, არც მიტანილი) შეკვეთები დღეიდან.
+function activeByPhone_(phone) {
+  var sh = ss_().getSheetByName(SHEET_ORDERS);
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var key = phoneKey_(phone), today = dateKey_(new Date()), n = 0;
+  sh.getRange(2, 1, last - 1, 18).getValues().forEach(function (r) {
+    if (r[17] === STATUS_CANCELLED || r[17] === STATUS_DELIVERED) return;
+    var d = normDate_(r[2]);
+    if (d && d >= today && phoneKey_(r[4]) === key) n++;
+  });
+  return n;
+}
 
 // საიტი აგზავნის შეკვეთას.
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return json_({ ok: false, error: 'busy' }); }
   try {
-    var body = JSON.parse(e.postData.contents || '{}');
+    var raw = (e && e.postData && e.postData.contents) || '';
+    if (raw.length > MAX_BODY) return json_({ ok: false, error: 'server' });
+    var body;
+    try { body = JSON.parse(raw || '{}'); } catch (perr) { return json_({ ok: false, error: 'server' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json_({ ok: false, error: 'server' });
     if (body.website) return json_({ ok: true }); // სპამის ფარული ველი
     var s = readSettings_();
     if (body.action === 'cancel') return json_(cancelOrder_(body, s));
@@ -139,9 +179,12 @@ function doPost(e) {
     var address = clean_(body.address, 200), lang = body.lang === 'en' ? 'en' : 'ka';
     var payment = 'გადარიცხვა (თიბისი)'; // ნაღდით გადახდა გამორთულია
     if (!name || !phone || !address) return json_({ ok: false, error: 'missing' });
+    if (!validPhone_(phone)) return json_({ ok: false, error: 'phone' });
+    if (typeof body.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return json_({ ok: false, error: 'date' });
+    if (tooMany_('orders_hour', MAX_ORDERS_PER_HOUR)) return json_({ ok: false, error: 'busy' });
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = '';
 
-    var area = AREAS[body.area];
+    var area = typeof body.area === 'string' && AREAS.hasOwnProperty(body.area) ? AREAS[body.area] : null;
     if (!area) return json_({ ok: false, error: 'area' });
 
     var day = availableDays_(s).filter(function (d) { return d.date === body.date; })[0];
@@ -149,7 +192,7 @@ function doPost(e) {
 
     var products = readProducts_();
     var items = [], bags = 0, sum = 0, cost = 0, costKnown = true;
-    var cart = body.cart || {};
+    var cart = body.cart && typeof body.cart === 'object' && !Array.isArray(body.cart) ? body.cart : {};
     products.forEach(function (p) {
       var q = Math.max(0, Math.min(20, Math.floor(Number(cart[p.id]) || 0)));
       if (!q) return;
@@ -159,6 +202,10 @@ function doPost(e) {
       if (p.cost === null) costKnown = false; else cost += p.cost * q;
     });
     if (!bags) return json_({ ok: false, error: 'empty' });
+    if (bags > MAX_BAGS) return json_({ ok: false, error: 'empty' });
+
+    // ერთ ტელეფონზე ბევრი აქტიური შეკვეთა არ მიიღება (სპამისგან დაცვა).
+    if (activeByPhone_(phone) >= MAX_ACTIVE_PER_PHONE) return json_({ ok: false, error: 'limit' });
 
     var fee = sum >= s.freeFrom ? 0 : (s.fees[area[0]] || 0);
     var total = sum + fee;
@@ -166,8 +213,8 @@ function doPost(e) {
     var sh = ss_().getSheetByName(SHEET_ORDERS);
     var row = sh.getLastRow() + 1;
     var no = row - 1;
-    sh.getRange(row, 1, 1, 20).setValues([[no, new Date(), "'" + body.date, name, "'" + phone, email, area[1], area[2],
-      address, items.join(', '), bags, sum, fee, total, costKnown ? cost : '',
+    sh.getRange(row, 1, 1, 20).setValues([[no, new Date(), "'" + body.date, safe_(name), "'" + phone, safe_(email), area[1], area[2],
+      safe_(address), safe_(items.join(', ')), bags, sum, fee, total, costKnown ? cost : '',
       '=IF(R' + row + '="' + STATUS_CANCELLED + '",0,IF(O' + row + '="","",L' + row + '-O' + row + '))',
       payment, STATUS_NEW, lang, '']]);
 
@@ -175,6 +222,7 @@ function doPost(e) {
       (email ? 'ელფოსტა: ' + email + '\n' : '') + 'სოფელი: ' + area[1] + ' (' + area[2] + ')' + '\n' + 'მისამართი: ' + address + '\n' +
       'პროდუქტები: ' + items.join(', ') + '\n' + 'პროდუქტი: ' + sum + ' ₾, მიწოდება: ' + fee + ' ₾, სულ: ' + total + ' ₾\n' + 'გადახდა: ' + payment;
 
+    hit_('orders_hour', 1000, 3600);
     if (s.shopEmail) {
       MailApp.sendEmail({ to: s.shopEmail, subject: 'ახალი შეკვეთა №' + no + ': ' + body.date + ', ' + area[1],
         body: summary + '\n\nცხრილი: ' + ss_().getUrl(), name: 'მეგობარი თათი' });
@@ -201,16 +249,20 @@ function phoneKey_(v) { var d = String(v == null ? '' : v).replace(/\D/g, ''); r
 
 // მყიდველი აუქმებს შეკვეთას: შეკვეთის ნომერი + ტელეფონი, მიწოდების წინა დღის cutoff_hour საათამდე (თბილისის დროით).
 function cancelOrder_(body, s) {
-  var no = Number(String(body.orderNo || '').replace(/\D/g, ''));
-  var phone = phoneKey_(body.phone);
-  if (!no || phone.length < 6) return { ok: false, error: 'nomatch' };
+  var no = Number(String(body.orderNo || '').replace(/\D/g, '').slice(0, 9));
+  var phone = phoneKey_(String(body.phone || '').slice(0, 30));
+  if (tooMany_('cfail_all', MAX_CANCEL_FAILS_ALL) || (no && tooMany_('cfail_' + no, MAX_CANCEL_FAILS))) return { ok: false, error: 'tries' };
+  if (!no || phone.length < 9) { hit_('cfail_all', 1000, 3600); return { ok: false, error: 'nomatch' }; }
   var sh = ss_().getSheetByName(SHEET_ORDERS);
   var last = sh.getLastRow();
   if (last < 2) return { ok: false, error: 'nomatch' };
   var vals = sh.getRange(2, 1, last - 1, 18).getValues();
   var idx = -1;
   for (var i = 0; i < vals.length; i++) if (Number(vals[i][0]) === no) { idx = i; break; }
-  if (idx < 0 || phoneKey_(vals[idx][4]) !== phone) return { ok: false, error: 'nomatch' };
+  if (idx < 0 || phoneKey_(vals[idx][4]) !== phone) {
+    hit_('cfail_' + no, 1000, 3600); hit_('cfail_all', 1000, 3600);
+    return { ok: false, error: 'nomatch' };
+  }
   var r = vals[idx], row = idx + 2, date = normDate_(r[2]);
   if (r[17] === STATUS_CANCELLED) return { ok: false, error: 'already', orderNo: no };
   if (r[17] === STATUS_DELIVERED || !date) return { ok: false, error: 'late', orderNo: no };
