@@ -137,7 +137,7 @@ function doPost(e) {
 
     var name = clean_(body.name, 80), phone = clean_(body.phone, 30), email = clean_(body.email, 120);
     var address = clean_(body.address, 200), lang = body.lang === 'en' ? 'en' : 'ka';
-    var payment = body.payment === 'transfer' ? 'გადარიცხვა (თიბისი)' : 'ნაღდი';
+    var payment = 'გადარიცხვა (თიბისი)'; // ნაღდით გადახდა გამორთულია
     if (!name || !phone || !address) return json_({ ok: false, error: 'missing' });
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = '';
 
@@ -182,8 +182,8 @@ function doPost(e) {
     if (email && s.customerEmails) {
       var subject = lang === 'en' ? 'Friendly Paw: order received' : 'მეგობარი თათი: შეკვეთა მიღებულია';
       var text = lang === 'en'
-        ? 'Thank you, ' + name + '! We received your order #' + no + ' and will deliver it on ' + body.date + '.\n\n' + items.join(', ') + '\nTotal: ' + total + ' GEL (delivery ' + fee + ' GEL). Payment: cash or bank transfer to TBC Bank.\n\nTo cancel, use the "Cancel an order" form on our site with order number ' + no + ' and your phone, by ' + s.cutoffHour + ':00 the day before delivery.\n\nWith love, Friendly Paw'
-        : 'გმადლობთ, ' + name + '! შეკვეთა №' + no + ' მივიღეთ და მოგიტანთ ' + body.date + '-ში.\n\n' + items.join(', ') + '\nსულ: ' + total + ' ₾ (მიწოდება ' + fee + ' ₾). გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე.\n\nგაუქმება შეგიძლია საიტზე, „შეკვეთის გაუქმების“ ფორმით: შეკვეთის ნომერი ' + no + ' და შენი ტელეფონი, მიწოდების წინა დღის ' + s.cutoffHour + ':00-მდე.\n\nსიყვარულით, მეგობარი თათი';
+        ? 'Thank you, ' + name + '! We received your order #' + no + ' and will deliver it on ' + body.date + '.\n\n' + items.join(', ') + '\nTotal: ' + total + ' GEL (delivery ' + fee + ' GEL). Payment: bank transfer to TBC Bank.\n\nTo cancel, use the "Cancel an order" form on our site with order number ' + no + ' and your phone, by ' + s.cutoffHour + ':00 the day before delivery.\n\nWith love, Friendly Paw'
+        : 'გმადლობთ, ' + name + '! შეკვეთა №' + no + ' მივიღეთ და მოგიტანთ ' + body.date + '-ში.\n\n' + items.join(', ') + '\nსულ: ' + total + ' ₾ (მიწოდება ' + fee + ' ₾). გადახდა: გადარიცხვით თიბისი ბანკზე.\n\nგაუქმება შეგიძლია საიტზე, „შეკვეთის გაუქმების“ ფორმით: შეკვეთის ნომერი ' + no + ' და შენი ტელეფონი, მიწოდების წინა დღის ' + s.cutoffHour + ':00-მდე.\n\nსიყვარულით, მეგობარი თათი';
       var opts = { to: email, subject: subject, body: text, name: 'მეგობარი თათი' };
       if (s.shopEmail) opts.replyTo = s.shopEmail;
       MailApp.sendEmail(opts);
