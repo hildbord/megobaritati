@@ -184,7 +184,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 // ---- აქ ჩაწერე ცხრილის სკრიპტის მისამართი (Web app URL). ცარიელი = სატესტო რეჟიმი, შეკვეთა არსად იგზავნება.
 const API_URL = 'https://script.google.com/macros/s/AKfycbxOn5L-oPOX-72JpjmI9y51K-BFYUp1KRlyNmCsW68he-WVECoy3hOnG0c-udN9yk3I_Q/exec';
 const TIKTOK_URL = '';   // მაგ.: https://www.tiktok.com/@megobaritati
-const FACEBOOK_URL = ''; // მაგ.: https://www.facebook.com/megobaritati
+const FACEBOOK_URL = '';
+const TG_URL = 'https://t.me/hildbord'; // Telegram // მაგ.: https://www.facebook.com/megobaritati
 
 const T = {
  ka:{navShop:'შეკვეთა',navHow:'როგორ მუშაობს',navDelivery:'მიწოდება',navContact:'კონტაქტი',badge:'მიწოდება თბილისის შემოგარენში',h1:'ძაღლისა და კატის საკვები, პირდაპირ შენს კარამდე',lead:'აირჩიე საკვები, შეუკვეთე ონლაინ და ჩვენ მოგიტანთ კარამდე.',signPre:'სიყვარულით',signName:'მეგობარი თათი',ctaOrder:'შეკვეთა',
@@ -265,7 +266,7 @@ function render(){
  const hr=c.cutoffHour==null?18:c.cutoffHour;
  if(S.done)$('doneText').textContent=(S.lang==='ka'?'შეკვეთა №'+S.done.no+'. მიწოდების დღე: '+fmtDay(S.done.date)+'. გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.':'Order #'+S.done.no+'. Delivery day: '+fmtDay(S.done.date)+'. Pay by cash or bank transfer to TBC Bank.')+t.cancelHint(hr)+(S.done.demo?' '+t.demo:'');
  $('cancelNote').textContent=t.cancelNote(hr);
- if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('cLate').replaceChildren(t.cLate(hr)+': ',el('a',{href:'tel:+'+intl,text:c.shopPhone}),' · ',el('a',{href:'https://wa.me/'+intl,target:'_blank',rel:'noopener',text:'WhatsApp'}),' · ',el('a',{href:'https://t.me/+'+intl,target:'_blank',rel:'noopener',text:'Telegram'}),'.')}else $('cLate').textContent=t.cLateNoPhone(hr);
+ if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('cLate').replaceChildren(t.cLate(hr)+': ',el('a',{href:'tel:+'+intl,text:c.shopPhone}),' · ',el('a',{href:'https://wa.me/'+intl,target:'_blank',rel:'noopener',text:'WhatsApp'}),' · ',el('a',{href:TG_URL,target:'_blank',rel:'noopener',text:'Telegram'}),'.')}else $('cLate').textContent=t.cLateNoPhone(hr);
  $('cBtn').disabled=S.cSending;$('cBtn').textContent=S.cSending?t.cancelling:t.cancelBtn;
  $('cOk').hidden=!S.cOk;$('cOk').textContent=S.cOk;$('cErr').hidden=!S.cErr;$('cErr').textContent=S.cErr;
  // how, zones, contact
@@ -273,7 +274,7 @@ function render(){
  $('zones').replaceChildren(...DIRS.map(z=>{const fs=AREAS.filter(a=>a[1]===z).map(a=>c.fees[a[2]]);return el('div',{},[el('span',{class:'note',text:t.zones[z]}),el('b',{text:cur(Math.min(...fs))+'–'+cur(Math.max(...fs))}),...['near','mid','far'].filter(g=>AREAS.some(a=>a[1]===z&&a[2]===g)).map(g=>el('span',{text:AREAS.filter(a=>a[1]===z&&a[2]===g).map(a=>S.lang==='ka'?a[3]:a[4]).join(', ')+': '+cur(c.fees[g])}))])}));
  $('freeLine').textContent=S.lang==='ka'?cur(c.freeFrom)+'-დან შეკვეთაზე მიწოდება უფასოა':'Free delivery on orders from '+cur(c.freeFrom);
  $('emailField').hidden=c.customerEmails===false;
- if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('phoneLink').hidden=false;$('phoneLink').textContent=(S.lang==='ka'?'დარეკვა: ':'Call: ')+c.shopPhone;$('phoneLink').href='tel:+'+intl;$('waLink').hidden=false;$('waLink').href='https://wa.me/'+intl;$('tgLink').hidden=false;$('tgLink').href='https://t.me/+'+intl}
+ if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('phoneLink').hidden=false;$('phoneLink').textContent=(S.lang==='ka'?'დარეკვა: ':'Call: ')+c.shopPhone;$('phoneLink').href='tel:+'+intl;$('waLink').hidden=false;$('waLink').href='https://wa.me/'+intl;$('tgLink').hidden=false;$('tgLink').href=TG_URL}
  if(c.shopEmail){$('mailLink').textContent=c.shopEmail;$('mailLink').href='mailto:'+c.shopEmail}
 }
 
