@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>მეგობარი თათი · Friendly Paw: ცხოველის საკვები კარამდე</title>
 <meta name="description" content="ძაღლისა და კატის საკვები თბილისში, მიწოდებით კარამდე. Dog and cat food delivered in Tbilisi.">
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +20,7 @@ button{cursor:pointer}button:disabled{cursor:not-allowed}
 header{border-bottom:1px solid var(--line)}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.logo .mark{width:46px;height:46px;border-radius:14px;background:var(--g);display:flex;align-items:center;justify-content:center}
+.logo .mark{width:74px;height:52px;display:block;object-fit:contain}
 .logo b{display:block;font-size:21px;font-weight:800;line-height:1.2}.logo small{font-size:13px;font-weight:600;color:var(--mute)}
 nav{display:flex;flex-wrap:wrap;gap:18px;font-weight:600;font-size:15px}nav a{text-decoration:none}
 .lang{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--mint)}
@@ -90,7 +92,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </head>
 <body>
 <header><div class="wrap top">
-<a class="logo" href="#"><span class="mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 3s-4-1-4-3z"/></svg></span><span><b>მეგობარი თათი</b><small>Friendly Paw</small></span></a>
+<a class="logo" href="#"><img class="mark" src="logo.png?v=1" width="74" height="52" alt=""><span><b>მეგობარი თათი</b><small>Friendly Paw</small></span></a>
 <nav><a href="#shop" data-t="navShop"></a><a href="#how" data-t="navHow"></a><a href="#delivery" data-t="navDelivery"></a><a href="#contact" data-t="navContact"></a></nav>
 <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ka">ქარ</button><button type="button" data-lang="en">ENG</button></div>
 </div></header>
@@ -170,6 +172,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <div style="flex:1 1 340px;display:flex;flex-direction:column;gap:12px"><h2 data-t="contactTitle"></h2><p style="margin:0;line-height:1.5" data-t="contactText"></p>
 <a class="btn" id="phoneLink" href="#" hidden></a>
 <a class="btn o" id="waLink" href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
+<a class="btn o" id="tgLink" href="#" target="_blank" rel="noopener" hidden>Telegram</a>
 <a class="btn o" id="mailLink" href="mailto:megobaritati@gmail.com">megobaritati@gmail.com</a></div>
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:12px"><h3 style="font-weight:600" data-t="follow"></h3>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn soc" id="tiktok" href="#">TikTok</a><a class="btn soc" id="facebook" href="#">Facebook</a></div></div>
@@ -191,7 +194,7 @@ const T = {
  doneTitle:'შეკვეთა მიღებულია',newOrder:'ახალი შეკვეთა',deliveryTitle:'მიწოდების ზონები',deliveryNote:'მიწოდება ორშაბათს, ოთხშაბათს და შაბათს. შეკვეთა მიიღება მიწოდების წინა დღის 18:00-მდე. ფასი კალათაში თავისით ემატება.',payLine:'გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე',
  contactTitle:'კითხვები?',contactText:'შეკვეთას ვიღებთ მხოლოდ საიტიდან. კითხვებისთვის დაგვირეკე ან მოგვწერე.',follow:'გამოგვყევი',footer:'ინდივიდუალური მეწარმე, თბილისი.',today:'დღეს',tomorrow:'ხვალ',full:'დაკავებულია',closed:'დასვენება',
  outOfStock:'არ არის მარაგში',priceSoon:'ფასი მალე დაემატება',pauseDefault:'ამჟამად შეკვეთებს არ ვიღებთ. მალე დავბრუნდებით.',demo:'სატესტო რეჟიმი: შეკვეთა არსად გაიგზავნა.',errGeneric:'შეკვეთა ვერ გაიგზავნა. სცადე ხელახლა ან დაგვირეკე.',errDate:'ეს დღე უკვე დაიკავეს. აირჩიე სხვა დღე.',errStock:'ერთ-ერთი პროდუქტი მარაგში აღარ არის.',errPaused:'ამჟამად შეკვეთებს არ ვიღებთ.',
- cancelTitle:'შეკვეთის გაუქმება',orderNo:'შეკვეთის ნომერი',cancelBtn:'შეკვეთის გაუქმება',cancelling:'მოწმდება...',cancelNote:h=>'შეიყვანე შეკვეთის ნომერი და ტელეფონი, რომლითაც შეუკვეთე. გაუქმება შეიძლება მიწოდების წინა დღის '+h+':00-მდე.',cancelFill:'შეიყვანე შეკვეთის ნომერი და ტელეფონი.',cancelOk:(n,d)=>'შეკვეთა №'+n+' ('+d+') გაუქმებულია.',cErrNomatch:'ასეთი შეკვეთა ვერ ვიპოვეთ. გადაამოწმე ნომერი და ტელეფონი.',cErrAlready:'ეს შეკვეთა უკვე გაუქმებულია.',cErrLate:h=>'გაუქმების დრო გავიდა: შეკვეთის გაუქმება მიწოდების წინა დღის '+h+':00-მდე შეიძლება. დაგვირეკე ან მოგვწერე.',cancelHint:h=>' გაუქმება შეგიძლია მიწოდების წინა დღის '+h+':00-მდე, „შეკვეთის გაუქმების“ ფორმით, ამ ნომრითა და ტელეფონით.',cDemo:'სატესტო რეჟიმი: არაფერი გაუქმებულა.',cLate:h=>h+':00-ის შემდეგ გაუქმების თაობაზე დაგვირეკე ან მოგვწერე WhatsApp-ზე',cLateNoPhone:h=>h+':00-ის შემდეგ გაუქმების თაობაზე მოგვწერე, საკონტაქტო მონაცემები ქვემოთაა.',
+ cancelTitle:'შეკვეთის გაუქმება',orderNo:'შეკვეთის ნომერი',cancelBtn:'შეკვეთის გაუქმება',cancelling:'მოწმდება...',cancelNote:h=>'შეიყვანე შეკვეთის ნომერი და ტელეფონი, რომლითაც შეუკვეთე. გაუქმება შეიძლება მიწოდების წინა დღის '+h+':00-მდე.',cancelFill:'შეიყვანე შეკვეთის ნომერი და ტელეფონი.',cancelOk:(n,d)=>'შეკვეთა №'+n+' ('+d+') გაუქმებულია.',cErrNomatch:'ასეთი შეკვეთა ვერ ვიპოვეთ. გადაამოწმე ნომერი და ტელეფონი.',cErrAlready:'ეს შეკვეთა უკვე გაუქმებულია.',cErrLate:h=>'გაუქმების დრო გავიდა: შეკვეთის გაუქმება მიწოდების წინა დღის '+h+':00-მდე შეიძლება. დაგვირეკე ან მოგვწერე.',cancelHint:h=>' გაუქმება შეგიძლია მიწოდების წინა დღის '+h+':00-მდე, „შეკვეთის გაუქმების“ ფორმით, ამ ნომრითა და ტელეფონით.',cDemo:'სატესტო რეჟიმი: არაფერი გაუქმებულა.',cLate:h=>h+':00-ის შემდეგ გაუქმების თაობაზე დაგვირეკე ან მოგვწერე WhatsApp-ზე ან Telegram-ზე',cLateNoPhone:h=>h+':00-ის შემდეგ გაუქმების თაობაზე მოგვწერე, საკონტაქტო მონაცემები ქვემოთაა.',
  soon:['კატის ქვიშა','ნუგბარი და ძვლები','მოვლის საშუალებები','ჯამები და აქსესუარები'],zones:{south:'სამხრეთი',east:'აღმოსავლეთი'},wd:['კვ','ორ','სამ','ოთხ','ხუთ','პარ','შაბ'],mo:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],
  how:[['აირჩიე ტომარა','ძაღლის ან კატის მშრალი საკვები, მთლიანი ტომრით.'],['სოფელი და დღე','აირჩიე სოფელი და მიწოდების დღე: ორშაბათი, ოთხშაბათი ან შაბათი. მიწოდების ფასი თავისით დაემატება.'],['მიიღე კარამდე','მოგიტანთ არჩეულ დღეს და გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.']]},
  en:{navShop:'Order',navHow:'How it works',navDelivery:'Delivery',navContact:'Contact',badge:'Delivery to the outskirts of Tbilisi',h1:'Dog and cat food, delivered to your door',lead:'Choose your food, order online and we will bring it to your door.',signPre:'With love',signName:'Friendly Paw',ctaOrder:'Order now',
@@ -201,7 +204,7 @@ const T = {
  doneTitle:'Order received',newOrder:'New order',deliveryTitle:'Delivery zones',deliveryNote:'We deliver on Monday, Wednesday and Saturday. Order by 18:00 the day before delivery. The delivery fee is added to your cart automatically.',payLine:'Payment: cash or bank transfer to TBC Bank',
  contactTitle:'Questions?',contactText:'Orders are taken on this site only. Call or email us with any questions.',follow:'Follow us',footer:'Sole proprietor, Tbilisi.',today:'Today',tomorrow:'Tomorrow',full:'Booked',closed:'Closed',
  outOfStock:'Out of stock',priceSoon:'Price coming soon',pauseDefault:'We are not taking orders right now. We will be back soon.',demo:'Test mode: the order was not sent anywhere.',errGeneric:'The order could not be sent. Please try again or call us.',errDate:'This day was just booked. Please choose another day.',errStock:'One of the products is out of stock.',errPaused:'We are not taking orders right now.',
- cancelTitle:'Cancel an order',orderNo:'Order number',cancelBtn:'Cancel order',cancelling:'Checking...',cancelNote:h=>'Enter your order number and the phone you ordered with. You can cancel until '+h+':00 the day before delivery.',cancelFill:'Enter your order number and phone.',cancelOk:(n,d)=>'Order #'+n+' ('+d+') is cancelled.',cErrNomatch:'We could not find this order. Please check the number and phone.',cErrAlready:'This order is already cancelled.',cErrLate:h=>'It is too late to cancel: orders can be cancelled until '+h+':00 the day before delivery. Please call or email us.',cancelHint:h=>' You can cancel it until '+h+':00 the day before delivery with the "Cancel an order" form, using this number and your phone.',cDemo:'Test mode: nothing was cancelled.',cLate:h=>'After '+h+':00, call or message us on WhatsApp about cancelling',cLateNoPhone:h=>'After '+h+':00, email us about cancelling. Our contacts are below.',
+ cancelTitle:'Cancel an order',orderNo:'Order number',cancelBtn:'Cancel order',cancelling:'Checking...',cancelNote:h=>'Enter your order number and the phone you ordered with. You can cancel until '+h+':00 the day before delivery.',cancelFill:'Enter your order number and phone.',cancelOk:(n,d)=>'Order #'+n+' ('+d+') is cancelled.',cErrNomatch:'We could not find this order. Please check the number and phone.',cErrAlready:'This order is already cancelled.',cErrLate:h=>'It is too late to cancel: orders can be cancelled until '+h+':00 the day before delivery. Please call or email us.',cancelHint:h=>' You can cancel it until '+h+':00 the day before delivery with the "Cancel an order" form, using this number and your phone.',cDemo:'Test mode: nothing was cancelled.',cLate:h=>'After '+h+':00, call or message us on WhatsApp or Telegram about cancelling',cLateNoPhone:h=>'After '+h+':00, email us about cancelling. Our contacts are below.',
  soon:['Cat litter','Treats and bones','Grooming','Bowls and accessories'],zones:{south:'South',east:'East'},wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  how:[['Pick a bag','Dry dog or cat food, whole bags only.'],['Village and day','Choose your village and a delivery day: Monday, Wednesday or Saturday. The delivery fee is added automatically.'],['Get it at your door','We bring it on your chosen day and you pay by cash or bank transfer to TBC Bank.']]}
 };
@@ -262,7 +265,7 @@ function render(){
  const hr=c.cutoffHour==null?18:c.cutoffHour;
  if(S.done)$('doneText').textContent=(S.lang==='ka'?'შეკვეთა №'+S.done.no+'. მიწოდების დღე: '+fmtDay(S.done.date)+'. გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.':'Order #'+S.done.no+'. Delivery day: '+fmtDay(S.done.date)+'. Pay by cash or bank transfer to TBC Bank.')+t.cancelHint(hr)+(S.done.demo?' '+t.demo:'');
  $('cancelNote').textContent=t.cancelNote(hr);
- if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('cLate').replaceChildren(t.cLate(hr)+': ',el('a',{href:'tel:+'+intl,text:c.shopPhone}),' · ',el('a',{href:'https://wa.me/'+intl,target:'_blank',rel:'noopener',text:'WhatsApp'}),'.')}else $('cLate').textContent=t.cLateNoPhone(hr);
+ if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('cLate').replaceChildren(t.cLate(hr)+': ',el('a',{href:'tel:+'+intl,text:c.shopPhone}),' · ',el('a',{href:'https://wa.me/'+intl,target:'_blank',rel:'noopener',text:'WhatsApp'}),' · ',el('a',{href:'https://t.me/+'+intl,target:'_blank',rel:'noopener',text:'Telegram'}),'.')}else $('cLate').textContent=t.cLateNoPhone(hr);
  $('cBtn').disabled=S.cSending;$('cBtn').textContent=S.cSending?t.cancelling:t.cancelBtn;
  $('cOk').hidden=!S.cOk;$('cOk').textContent=S.cOk;$('cErr').hidden=!S.cErr;$('cErr').textContent=S.cErr;
  // how, zones, contact
@@ -270,7 +273,7 @@ function render(){
  $('zones').replaceChildren(...DIRS.map(z=>{const fs=AREAS.filter(a=>a[1]===z).map(a=>c.fees[a[2]]);return el('div',{},[el('span',{class:'note',text:t.zones[z]}),el('b',{text:cur(Math.min(...fs))+'–'+cur(Math.max(...fs))}),...['near','mid','far'].filter(g=>AREAS.some(a=>a[1]===z&&a[2]===g)).map(g=>el('span',{text:AREAS.filter(a=>a[1]===z&&a[2]===g).map(a=>S.lang==='ka'?a[3]:a[4]).join(', ')+': '+cur(c.fees[g])}))])}));
  $('freeLine').textContent=S.lang==='ka'?cur(c.freeFrom)+'-დან შეკვეთაზე მიწოდება უფასოა':'Free delivery on orders from '+cur(c.freeFrom);
  $('emailField').hidden=c.customerEmails===false;
- if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('phoneLink').hidden=false;$('phoneLink').textContent=(S.lang==='ka'?'დარეკვა: ':'Call: ')+c.shopPhone;$('phoneLink').href='tel:+'+intl;$('waLink').hidden=false;$('waLink').href='https://wa.me/'+intl}
+ if(c.shopPhone){const d=c.shopPhone.replace(/\D/g,''),intl=d.length===9?'995'+d:d;$('phoneLink').hidden=false;$('phoneLink').textContent=(S.lang==='ka'?'დარეკვა: ':'Call: ')+c.shopPhone;$('phoneLink').href='tel:+'+intl;$('waLink').hidden=false;$('waLink').href='https://wa.me/'+intl;$('tgLink').hidden=false;$('tgLink').href='https://t.me/+'+intl}
  if(c.shopEmail){$('mailLink').textContent=c.shopEmail;$('mailLink').href='mailto:'+c.shopEmail}
 }
 
