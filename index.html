@@ -72,6 +72,8 @@ aside{flex:1 1 300px;min-width:0;border-radius:20px;background:#F7F8F7;padding:2
 .submit:disabled{background:#7f9a90}
 .err{color:#8a2a22;font-size:14px;font-weight:600}
 .alt{background:#F7F8F7}
+.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end;margin-top:18px;max-width:760px}
+.ok{color:var(--g);font-size:15px;font-weight:600}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:18px}
 .how div{background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
 .num{width:40px;height:40px;border-radius:999px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
@@ -153,6 +155,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <span class="tag" style="background:var(--sand);color:#3b2a05" id="freeLine"></span><span class="tag" style="background:var(--mint)" data-t="payLine"></span>
 </div></section>
 
+<section id="cancel" class="alt"><div class="wrap">
+<h2 data-t="cancelTitle"></h2><p class="note" id="cancelNote"></p>
+<div class="cform">
+<label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="orderNo"></span><input id="cNo" inputmode="numeric" maxlength="10"></label>
+<label class="f"><span style="font-size:14px;font-weight:600;color:var(--ink)" data-t="phone"></span><input id="cPhone" type="tel" autocomplete="tel" maxlength="30"></label>
+<button type="button" class="btn o" id="cBtn" style="min-height:44px" data-t="cancelBtn"></button>
+</div>
+<p class="ok" id="cOk" role="status" hidden></p><p class="err" id="cErr" role="alert" hidden></p>
+</div></section>
+
 <section id="contact" class="contact"><div class="wrap">
 <div style="flex:1 1 340px;display:flex;flex-direction:column;gap:12px"><h2 data-t="contactTitle"></h2><p style="margin:0;line-height:1.5" data-t="contactText"></p>
 <a class="btn" id="phoneLink" href="#" hidden></a>
@@ -161,7 +173,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn soc" id="tiktok" href="#">TikTok</a><a class="btn soc" id="facebook" href="#">Facebook</a></div></div>
 </div></section>
 
-<footer><div class="wrap"><span>© 2027 მეგობარი თათი · Friendly Paw. <span data-t="footer"></span></span><span>megobaritati.ge</span></div></footer>
+<footer><div class="wrap"><span>© 2027 მეგობარი თათი · Friendly Paw. <span data-t="footer"></span></span><span><a href="#cancel" data-t="cancelTitle"></a> · megobaritati.ge</span></div></footer>
 
 <script>
 // ---- აქ ჩაწერე ცხრილის სკრიპტის მისამართი (Web app URL). ცარიელი = სატესტო რეჟიმი, შეკვეთა არსად იგზავნება.
@@ -177,6 +189,7 @@ const T = {
  doneTitle:'შეკვეთა მიღებულია',newOrder:'ახალი შეკვეთა',deliveryTitle:'მიწოდების ზონები',deliveryNote:'მიწოდება ორშაბათს, ოთხშაბათს და შაბათს. შეკვეთა მიიღება მიწოდების წინა დღის 18:00-მდე. ფასი კალათაში თავისით ემატება.',payLine:'გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე',
  contactTitle:'კითხვები?',contactText:'შეკვეთას ვიღებთ მხოლოდ საიტიდან. კითხვებისთვის დაგვირეკე ან მოგვწერე.',follow:'გამოგვყევი',footer:'ინდივიდუალური მეწარმე, თბილისი.',today:'დღეს',tomorrow:'ხვალ',full:'დაკავებულია',closed:'დასვენება',
  outOfStock:'არ არის მარაგში',priceSoon:'ფასი მალე დაემატება',pauseDefault:'ამჟამად შეკვეთებს არ ვიღებთ. მალე დავბრუნდებით.',demo:'სატესტო რეჟიმი: შეკვეთა არსად გაიგზავნა.',errGeneric:'შეკვეთა ვერ გაიგზავნა. სცადე ხელახლა ან დაგვირეკე.',errDate:'ეს დღე უკვე დაიკავეს. აირჩიე სხვა დღე.',errStock:'ერთ-ერთი პროდუქტი მარაგში აღარ არის.',errPaused:'ამჟამად შეკვეთებს არ ვიღებთ.',
+ cancelTitle:'შეკვეთის გაუქმება',orderNo:'შეკვეთის ნომერი',cancelBtn:'შეკვეთის გაუქმება',cancelling:'მოწმდება...',cancelNote:h=>'შეიყვანე შეკვეთის ნომერი და ტელეფონი, რომლითაც შეუკვეთე. გაუქმება შეიძლება მიწოდების წინა დღის '+h+':00-მდე.',cancelFill:'შეიყვანე შეკვეთის ნომერი და ტელეფონი.',cancelOk:(n,d)=>'შეკვეთა №'+n+' ('+d+') გაუქმებულია.',cErrNomatch:'ასეთი შეკვეთა ვერ ვიპოვეთ. გადაამოწმე ნომერი და ტელეფონი.',cErrAlready:'ეს შეკვეთა უკვე გაუქმებულია.',cErrLate:h=>'გაუქმების დრო გავიდა: შეკვეთის გაუქმება მიწოდების წინა დღის '+h+':00-მდე შეიძლება. დაგვირეკე ან მოგვწერე.',cancelHint:h=>' გაუქმება შეგიძლია მიწოდების წინა დღის '+h+':00-მდე, „შეკვეთის გაუქმების“ ფორმით, ამ ნომრითა და ტელეფონით.',cDemo:'სატესტო რეჟიმი: არაფერი გაუქმებულა.',
  soon:['კატის ქვიშა','ნუგბარი და ძვლები','მოვლის საშუალებები','ჯამები და აქსესუარები'],zones:{south:'სამხრეთი',east:'აღმოსავლეთი'},wd:['კვ','ორ','სამ','ოთხ','ხუთ','პარ','შაბ'],mo:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],
  how:[['აირჩიე ტომარა','ძაღლის ან კატის მშრალი საკვები, მთლიანი ტომრით.'],['სოფელი და დღე','აირჩიე სოფელი და მიწოდების დღე: ორშაბათი, ოთხშაბათი ან შაბათი. მიწოდების ფასი თავისით დაემატება.'],['მიიღე კარამდე','მოგიტანთ არჩეულ დღეს და გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.']]},
  en:{navShop:'Order',navHow:'How it works',navDelivery:'Delivery',navContact:'Contact',badge:'Delivery to the outskirts of Tbilisi',h1:'Dog and cat food, delivered to your door',lead:'Choose your food, order online and we will bring it to your door.',signPre:'With love',signName:'Friendly Paw',ctaOrder:'Order now',
@@ -186,6 +199,7 @@ const T = {
  doneTitle:'Order received',newOrder:'New order',deliveryTitle:'Delivery zones',deliveryNote:'We deliver on Monday, Wednesday and Saturday. Order by 18:00 the day before delivery. The delivery fee is added to your cart automatically.',payLine:'Payment: cash or bank transfer to TBC Bank',
  contactTitle:'Questions?',contactText:'Orders are taken on this site only. Call or email us with any questions.',follow:'Follow us',footer:'Sole proprietor, Tbilisi.',today:'Today',tomorrow:'Tomorrow',full:'Booked',closed:'Closed',
  outOfStock:'Out of stock',priceSoon:'Price coming soon',pauseDefault:'We are not taking orders right now. We will be back soon.',demo:'Test mode: the order was not sent anywhere.',errGeneric:'The order could not be sent. Please try again or call us.',errDate:'This day was just booked. Please choose another day.',errStock:'One of the products is out of stock.',errPaused:'We are not taking orders right now.',
+ cancelTitle:'Cancel an order',orderNo:'Order number',cancelBtn:'Cancel order',cancelling:'Checking...',cancelNote:h=>'Enter your order number and the phone you ordered with. You can cancel until '+h+':00 the day before delivery.',cancelFill:'Enter your order number and phone.',cancelOk:(n,d)=>'Order #'+n+' ('+d+') is cancelled.',cErrNomatch:'We could not find this order. Please check the number and phone.',cErrAlready:'This order is already cancelled.',cErrLate:h=>'It is too late to cancel: orders can be cancelled until '+h+':00 the day before delivery. Please call or email us.',cancelHint:h=>' You can cancel it until '+h+':00 the day before delivery with the "Cancel an order" form, using this number and your phone.',cDemo:'Test mode: nothing was cancelled.',
  soon:['Cat litter','Treats and bones','Grooming','Bowls and accessories'],zones:{south:'South',east:'East'},wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  how:[['Pick a bag','Dry dog or cat food, whole bags only.'],['Village and day','Choose your village and a delivery day: Monday, Wednesday or Saturday. The delivery fee is added automatically.'],['Get it at your door','We bring it on your chosen day and you pay by cash or bank transfer to TBC Bank.']]}
 };
@@ -205,7 +219,7 @@ function tbilisiToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/T
 function addDays(k,n){const [y,m,d]=k.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,d+n));return x.toISOString().slice(0,10)}
 function parts(k){const [y,m,d]=k.split('-').map(Number);return{d,m:m-1,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()}}
 
-const S={lang:localStorage.getItem('lang')||'ka',cfg:null,cart:{},area:null,date:null,pay:'cash',sending:false,done:null,err:''};
+const S={lang:localStorage.getItem('lang')||'ka',cfg:null,cart:{},area:null,date:null,pay:'cash',sending:false,done:null,err:'',cSending:false,cOk:'',cErr:''};
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={},kids=[])=>{const e=document.createElement(tag);for(const k in attrs){if(k==='text')e.textContent=attrs[k];else if(k==='on')e.addEventListener('click',attrs[k]);else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k])}kids.forEach(c=>e.append(c));return e};
 const cur=n=>S.lang==='ka'?n+' ₾':n+' GEL';
@@ -243,7 +257,11 @@ function render(){
  $('missing').textContent=paused?($('pauseText').textContent):(ok?'':t.missing);
  $('err').hidden=!S.err;$('err').textContent=S.err;
  $('done').hidden=!S.done;$('sum').hidden=!!S.done;
- if(S.done)$('doneText').textContent=(S.lang==='ka'?'შეკვეთა №'+S.done.no+'. მიწოდების დღე: '+fmtDay(S.done.date)+'. გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.':'Order #'+S.done.no+'. Delivery day: '+fmtDay(S.done.date)+'. Pay by cash or bank transfer to TBC Bank.')+(S.done.demo?' '+t.demo:'');
+ const hr=c.cutoffHour==null?18:c.cutoffHour;
+ if(S.done)$('doneText').textContent=(S.lang==='ka'?'შეკვეთა №'+S.done.no+'. მიწოდების დღე: '+fmtDay(S.done.date)+'. გადაიხდი ნაღდით ან გადარიცხვით თიბისი ბანკზე.':'Order #'+S.done.no+'. Delivery day: '+fmtDay(S.done.date)+'. Pay by cash or bank transfer to TBC Bank.')+t.cancelHint(hr)+(S.done.demo?' '+t.demo:'');
+ $('cancelNote').textContent=t.cancelNote(hr);
+ $('cBtn').disabled=S.cSending;$('cBtn').textContent=S.cSending?t.cancelling:t.cancelBtn;
+ $('cOk').hidden=!S.cOk;$('cOk').textContent=S.cOk;$('cErr').hidden=!S.cErr;$('cErr').textContent=S.cErr;
  // how, zones, contact
  $('howList').replaceChildren(...t.how.map((h,i)=>el('div',{},[el('span',{class:'num',text:String(i+1)}),el('h3',{text:h[0]}),el('p',{class:'note',text:h[1]})])));
  $('zones').replaceChildren(...DIRS.map(z=>{const fs=AREAS.filter(a=>a[1]===z).map(a=>c.fees[a[2]]);return el('div',{},[el('span',{class:'note',text:t.zones[z]}),el('b',{text:cur(Math.min(...fs))+'–'+cur(Math.max(...fs))}),...['near','mid','far'].filter(g=>AREAS.some(a=>a[1]===z&&a[2]===g)).map(g=>el('span',{text:AREAS.filter(a=>a[1]===z&&a[2]===g).map(a=>S.lang==='ka'?a[3]:a[4]).join(', ')+': '+cur(c.fees[g])}))])}));
@@ -272,10 +290,26 @@ async function submit(){
  S.sending=false;render();
 }
 
+async function cancelOrder(){
+ const t=T[S.lang],hr=S.cfg&&S.cfg.cutoffHour!=null?S.cfg.cutoffHour:18;S.cOk='';S.cErr='';
+ const no=$('cNo').value.replace(/\D/g,''),phone=$('cPhone').value.trim();
+ if(!no||!phone){S.cErr=t.cancelFill;render();return}
+ S.cSending=true;render();
+ try{
+  let res;
+  if(!API_URL){res={ok:false,error:'demo'}}
+  else{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'cancel',orderNo:no,phone,website:$('website').value})});res=await r.json()}
+  if(res.ok){S.cOk=t.cancelOk(res.orderNo,fmtDay(res.date));$('cNo').value='';$('cPhone').value='';if(API_URL)load()}
+  else S.cErr=res.error==='demo'?t.cDemo:res.error==='nomatch'?t.cErrNomatch:res.error==='already'?t.cErrAlready:res.error==='late'?t.cErrLate(hr):t.errGeneric;
+ }catch(e){S.cErr=t.errGeneric}
+ S.cSending=false;render();
+}
+
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;localStorage.setItem('lang',S.lang);render()}));
 document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{S.pay=b.dataset.pay;render()}));
 ['name','phone','address','email'].forEach(id=>$(id).addEventListener('input',render));
 $('submit').addEventListener('click',submit);
+$('cBtn').addEventListener('click',cancelOrder);
 $('again').addEventListener('click',()=>{S.done=null;render()});
 if(TIKTOK_URL)$('tiktok').href=TIKTOK_URL;if(FACEBOOK_URL)$('facebook').href=FACEBOOK_URL;
 render();load();

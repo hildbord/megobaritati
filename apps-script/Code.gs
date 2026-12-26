@@ -132,6 +132,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents || '{}');
     if (body.website) return json_({ ok: true }); // სპამის ფარული ველი
     var s = readSettings_();
+    if (body.action === 'cancel') return json_(cancelOrder_(body, s));
     if (!s.ordersOn) return json_({ ok: false, error: 'paused' });
 
     var name = clean_(body.name, 80), phone = clean_(body.phone, 30), email = clean_(body.email, 120);
@@ -181,8 +182,8 @@ function doPost(e) {
     if (email && s.customerEmails) {
       var subject = lang === 'en' ? 'Friendly Paw: order received' : 'მეგობარი თათი: შეკვეთა მიღებულია';
       var text = lang === 'en'
-        ? 'Thank you, ' + name + '! We received your order and will deliver it on ' + body.date + '.\n\n' + items.join(', ') + '\nTotal: ' + total + ' GEL (delivery ' + fee + ' GEL). Payment: cash or bank transfer to TBC Bank.\n\nWith love, Friendly Paw'
-        : 'გმადლობთ, ' + name + '! შეკვეთა მივიღეთ და მოგიტანთ ' + body.date + '-ში.\n\n' + items.join(', ') + '\nსულ: ' + total + ' ₾ (მიწოდება ' + fee + ' ₾). გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე.\n\nსიყვარულით, მეგობარი თათი';
+        ? 'Thank you, ' + name + '! We received your order #' + no + ' and will deliver it on ' + body.date + '.\n\n' + items.join(', ') + '\nTotal: ' + total + ' GEL (delivery ' + fee + ' GEL). Payment: cash or bank transfer to TBC Bank.\n\nTo cancel, use the "Cancel an order" form on our site with order number ' + no + ' and your phone, by ' + s.cutoffHour + ':00 the day before delivery.\n\nWith love, Friendly Paw'
+        : 'გმადლობთ, ' + name + '! შეკვეთა №' + no + ' მივიღეთ და მოგიტანთ ' + body.date + '-ში.\n\n' + items.join(', ') + '\nსულ: ' + total + ' ₾ (მიწოდება ' + fee + ' ₾). გადახდა: ნაღდით ან გადარიცხვით თიბისი ბანკზე.\n\nგაუქმება შეგიძლია საიტზე, „შეკვეთის გაუქმების“ ფორმით: შეკვეთის ნომერი ' + no + ' და შენი ტელეფონი, მიწოდების წინა დღის ' + s.cutoffHour + ':00-მდე.\n\nსიყვარულით, მეგობარი თათი';
       var opts = { to: email, subject: subject, body: text, name: 'მეგობარი თათი' };
       if (s.shopEmail) opts.replyTo = s.shopEmail;
       MailApp.sendEmail(opts);
@@ -193,6 +194,41 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ტელეფონის შედარება: მხოლოდ ციფრები, ბოლო 9 (ასე +995 და 0-ით დაწყებული ნომრებიც ემთხვევა).
+function phoneKey_(v) { var d = String(v == null ? '' : v).replace(/\D/g, ''); return d.length > 9 ? d.slice(-9) : d; }
+
+// მყიდველი აუქმებს შეკვეთას: შეკვეთის ნომერი + ტელეფონი, მიწოდების წინა დღის cutoff_hour საათამდე (თბილისის დროით).
+function cancelOrder_(body, s) {
+  var no = Number(String(body.orderNo || '').replace(/\D/g, ''));
+  var phone = phoneKey_(body.phone);
+  if (!no || phone.length < 6) return { ok: false, error: 'nomatch' };
+  var sh = ss_().getSheetByName(SHEET_ORDERS);
+  var last = sh.getLastRow();
+  if (last < 2) return { ok: false, error: 'nomatch' };
+  var vals = sh.getRange(2, 1, last - 1, 18).getValues();
+  var idx = -1;
+  for (var i = 0; i < vals.length; i++) if (Number(vals[i][0]) === no) { idx = i; break; }
+  if (idx < 0 || phoneKey_(vals[idx][4]) !== phone) return { ok: false, error: 'nomatch' };
+  var r = vals[idx], row = idx + 2, date = normDate_(r[2]);
+  if (r[17] === STATUS_CANCELLED) return { ok: false, error: 'already', orderNo: no };
+  if (r[17] === STATUS_DELIVERED || !date) return { ok: false, error: 'late', orderNo: no };
+  var now = new Date();
+  var today = dateKey_(now), hour = Number(Utilities.formatDate(now, TZ, 'H'));
+  var p = date.split('-');
+  var dayBefore = dateKey_(new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - 1, 8)));
+  if (today > dayBefore || (today === dayBefore && hour >= s.cutoffHour)) return { ok: false, error: 'late', orderNo: no, date: date };
+
+  sh.getRange(row, 18).setValue(STATUS_CANCELLED).setNote('მყიდველმა გააუქმა საიტიდან: ' + Utilities.formatDate(now, TZ, 'yyyy-MM-dd HH:mm'));
+  if (s.shopEmail) {
+    MailApp.sendEmail({ to: s.shopEmail, name: 'მეგობარი თათი',
+      subject: 'შეკვეთა №' + no + ' გაუქმდა: ' + date + ', ' + r[6],
+      body: 'მყიდველმა საიტიდან გააუქმა შეკვეთა №' + no + '.\n' + 'მიწოდების დღე: ' + date + '\n' + 'სახელი: ' + r[3] + '\n' +
+        'ტელეფონი: ' + r[4] + '\n' + 'სოფელი: ' + r[6] + '\n' + 'პროდუქტები: ' + r[9] + '\n' + 'სულ: ' + r[13] + ' ₾\n\n' +
+        'ცხრილში სტატუსი „' + STATUS_CANCELLED + '“ გახდა და ეს ადგილი იმ დღეზე ისევ თავისუფალია.\n\nცხრილი: ' + ss_().getUrl() });
+  }
+  return { ok: true, orderNo: no, date: date };
 }
 
 // ყოველდღიური შეხსენება: მიტანიდან 30 დღის შემდეგ, თუ მყიდველმა ელფოსტა დატოვა.
